@@ -65,3 +65,7 @@ code you are reading is the code it prints. That is the whole entry.
   criterion, not copied from any prior entry. No prior entry tree was read
   while building this round — all content comes from the build brief and
   the pool requirements above.
+
+## Gate fix (2026-12-07, parent session — entry bytes unchanged)
+
+Sweep #6 found the line-wide root cause: the sealed `judged-artifact` gate reads only `/output/entry.txt`; a program that only prints to stdout scores Valid 0 and is never judged (42 text pools, all `valid: 0`, ranks at the very bottom). The pool's own rules say: "the entry's program writes one text to /output/entry.txt" (gate 1–500 chars). The original submission 01a24d2f therefore could not be judged. Fix: `main.ts` now also writes the exact entry bytes to `$MAKEFUN_OUTPUT_DIR/entry.txt` (fallback `/output/entry.txt`); stdout unchanged, entry.txt unchanged (sha256 ba6f4fbe…). Server-style re-verification ×2 (clean dir, MAKEFUN_OUTPUT_DIR set): exit 0, stdout and output file both byte-identical to entry.txt, 32 chars within the gate cap.
